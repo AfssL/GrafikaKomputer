@@ -90,7 +90,7 @@ Dilakukan apabila seluruh fitur inti dan luaran wajib telah selesai:
 | Struktur halaman | HTML | Menyusun konten dan elemen antarmuka |
 | Tampilan | CSS | Mengatur tata letak responsif (*mobile-first*) |
 | Logika aplikasi | JavaScript | Mengelola katalog, data produk, dan interaksi |
-| Implementasi 3D | Three.js (WebGL) | Mengelola scene, kamera, model, material, cahaya, dan kontrol |
+| Implementasi 3D | WebGL murni (tanpa pustaka) | Pemuat GLB, matriks transformasi, kamera, shader pencahayaan, tekstur, dan kontrol |
 | Pemodelan 3D | Blender | Membuat/merapikan model kain dan pemetaan UV |
 | Format model | GLB | Format model 3D ringan untuk dimuat pada web |
 | Data katalog | JSON | Menyimpan data produk tervalidasi (`data/products.json`) |
@@ -110,8 +110,8 @@ Dilakukan apabila seluruh fitur inti dan luaran wajib telah selesai:
 - Tombol *reset* untuk mengembalikan posisi objek dan kamera ke kondisi awal.
 
 ### Material & Pencahayaan (Shading)
-- Material utama menggunakan `MeshStandardMaterial` (PBR) dari Three.js dengan ruang warna `SRGBColorSpace`.
-- Parameter `roughness` diatur agar karakter permukaan kain tetap realistis tanpa mengubah warna asli motif.
+- Material kain dihitung pada *fragment shader* (`src/js/gl/renderer.js`): tekstur sRGB diubah ke linear, diberi pencahayaan, lalu dikembalikan ke sRGB (gamma).
+- Parameter `roughness` (0,85) diatur agar karakter permukaan kain tetap realistis tanpa mengubah warna asli motif.
 - Pencahayaan menggunakan *key light* dari arah atas-samping serta *fill/ambient light* lembut agar lipatan kain terlihat jelas.
 - Warna akhir dikalibrasi dengan membandingkan hasil render 3D terhadap foto produk asli.
 
@@ -119,19 +119,19 @@ Dilakukan apabila seluruh fitur inti dan luaran wajib telah selesai:
 
 Alur data utama:
 
-**Pengunjung → Interface Katalog → Pemilihan Produk → Data JSON (`data/products.json`) → Pemeriksaan WebGL → Penampil Three.js (Model `.glb` & Tekstur) / *Fallback* Foto Asli**
+**Pengunjung → Interface Katalog → Pemilihan Produk → Data JSON (`data/products.json`) → Pemeriksaan WebGL → Penampil WebGL (Model `.glb` & Tekstur) / *Fallback* Foto Asli**
 
 Pemisahan modul kode:
 
 - **Data katalog:** `data/products.json`
 - **Antarmuka & halaman:** `src/pages/`, `src/styles/`, `src/js/ui/`
-- **Modul 3D Three.js (`src/js/three/`):**
-  - `fallback.js` — deteksi dukungan WebGL dan penanganan kegagalan pemuatan
-  - `scene.js` — inisialisasi `WebGLRenderer`, `Scene`, dan kamera
-  - `lighting.js` — konfigurasi pencahayaan dan shading
-  - `modelLoader.js` — pemuatan `.glb`, penyesuaian skala, dan pemetaan tekstur PBR
-  - `controls.js` — `OrbitControls`, transformasi objek, dan *reset* tampilan
-  - `index.js` — orkestrasi modul, *render loop*, *resize*, dan pembersihan memori WebGL (*dispose*)
+- **Modul 3D WebGL (`src/js/gl/`):**
+  - `math.js` — matriks 4x4 (translasi, rotasi, skala, perspektif) dan matriks normal
+  - `glb-loader.js` — pemuat GLB (POSITION, NORMAL, TEXCOORD_0, indeks) dan perhitungan *bounding box*
+  - `renderer.js` — shader pencahayaan kain, unggah tekstur motif (*mirrored repeat*, mipmap, anisotropi), dan penggambaran mesh
+  - `viewer.js` — `window.Batik3DViewer`: orbit 360°, zoom, skala, putar otomatis, pembingkaian kamera, preset UV per model, dan *fallback* bila WebGL gagal
+
+Model yang dapat ditempeli motif batik pada halaman "Lihat Kain 3D": Lembar Kain (`kain.glb`), Kemeja (`shirt_sketchfab.glb`), Blus (`blue_blouse.glb`), Gaun (`dress_sketchfab.glb`), dan Tas Tote (`totebag_dns.glb`). Skala motif tiap model diatur pada `PRESETS` di `viewer.js`.
 
 ## 9. Daftar Luaran Wajib
 
@@ -150,7 +150,7 @@ FP-GrafKom-10/
 ├── data/            # Skema & data katalog produk tervalidasi (JSON)
 ├── docs/            # Arahan tim, diagram, progress, validasi mitra, kontribusi, log AI, sumber aset, laporan
 ├── source/          # File kerja mentah non-web (Blender)
-└── src/             # Kode sumber web (pages, styles, js/three, js/ui)
+└── src/             # Kode sumber web (pages, styles, js/gl, js/ui)
 ```
 
 ### Dokumen Terkait
