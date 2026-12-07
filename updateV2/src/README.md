@@ -13,11 +13,11 @@ Halaman awal berada di `index.html` (root) agar langsung dapat diakses pada GitH
   - `catalog-ui.js` — rendering kartu katalog, pencarian, dan filter
   - `detail-ui.js` — panel swatch motif, spesifikasi, dan ringkasan pesan kontak UMKM
   - `viewer-bridge.js` — deteksi WebGL, kontrol toolbar, mode 3D vs Foto Asli, dan penghubung ke modul 3D
-- `src/js/three/` — modul Three.js (`fallback.js`, `scene.js`, `lighting.js`, `modelLoader.js`, `controls.js`, `index.js`).
+- `src/js/gl/` — modul 3D WebGL murni: `math.js` (matriks), `glb-loader.js` (pemuat GLB), `renderer.js` (shader, tekstur, gambar mesh), `viewer.js` (`window.Batik3DViewer`, kontrol, kamera, fallback).
 
-## Kontrak Integrasi Frontend → Three.js
+## Kontrak Integrasi Frontend → Modul 3D
 
-Modul `src/js/three/index.js` cukup menargetkan `<canvas id="batik-3d-canvas">` dan mendaftarkan objek `window.Batik3DViewer` dengan method berikut:
+Modul `src/js/gl/viewer.js` cukup menargetkan `<canvas id="batik-3d-canvas">` dan mendaftarkan objek `window.Batik3DViewer` dengan method berikut:
 
 - `loadProduct({ product, modelUrl, textureUrl })`
 - `rotateBy({ yaw, pitch })`
@@ -28,3 +28,5 @@ Modul `src/js/three/index.js` cukup menargetkan `<canvas id="batik-3d-canvas">` 
 - `resetView()`
 
 Atau mendengarkan *custom event* `batik:viewer-command` pada `window`.
+
+Peristiwa tambahan dari modul 3D ke `viewer-bridge.js`: `batik:viewer-status` (pesan status) dan `batik:viewer-failed` (WebGL/model gagal, antarmuka kembali ke pratinjau 2D).

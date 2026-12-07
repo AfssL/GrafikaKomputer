@@ -41,6 +41,19 @@
       this.initResizeObserver();
       this.initKeyboardControls();
       this.initPointerDrag();
+      this.initViewerEvents();
+    }
+
+    // Menerima kabar dari modul 3D (src/js/gl/viewer.js): pesan status dan kegagalan WebGL.
+    initViewerEvents() {
+      window.addEventListener("batik:viewer-status", (event) => {
+        if (event.detail && event.detail.message) this.setStatusNote(event.detail.message);
+      });
+      window.addEventListener("batik:viewer-failed", (event) => {
+        // Modul 3D mengundurkan diri: tampilkan kembali pratinjau 2D / foto asli.
+        this.render();
+        if (event.detail && event.detail.message) this.setStatusNote(event.detail.message);
+      });
     }
 
     initResizeObserver() {
